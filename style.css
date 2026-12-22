@@ -1,135 +1,437 @@
-/* ตั้งค่าพื้นฐานของหน้าเว็บ */
-* {
+/* =========================================================================
+   1. Design Tokens (:root)
+      ปรับแต่งสี ฟอนต์ และระยะห่างของทั้งหน้าเว็บได้จากจุดเดียว
+   ========================================================================= */
+:root {
+    /* โทนสีพื้นและตัวอักษร (สบายตา คอนทราสต์สูงอ่านง่าย) */
+    --bg-canvas: #eef3f2;
+    --surface-white: #ffffff;
+    --surface-muted: #f6f9f9;
+
+    /* โทนสีหลัก: Deep Lagoon Teal */
+    --brand-950: #082e37;
+    --brand-900: #0c3f4a;
+    --brand-800: #115260;
+    --brand-700: #176977;
+    --brand-accent: #7be3d5;
+    --brand-accent-soft: rgba(123, 227, 213, 0.16);
+    --brand-accent-border: rgba(123, 227, 213, 0.52);
+
+    /* สีตัวอักษร */
+    --ink-primary: #132226;
+    --ink-secondary: #486066;
+    --ink-muted: #5d747a;
+    --ink-on-dark: #f2fafa;
+    --ink-on-dark-muted: #bdd8d8;
+
+    /* เส้นขอบ */
+    --border-soft: #dce6e6;
+    --border-input: #cbd8d8;
+
+    /* สถานะผิดพลาด */
+    --error-bg: #fef3f2;
+    --error-border: #f3bbb6;
+    --error-ink: #9c1f1f;
+    --error-solid: #c93030;
+
+    /* สถานะสำเร็จ (บัตรยืนยัน) */
+    --success-bg: #f1fbf6;
+    --success-surface: #e4f6ed;
+    --success-border: #b8e3cd;
+    --success-ink: #0f4c31;
+    --success-accent: #147a4c;
+
+    /* ฟอนต์ & มุมโค้ง & เงา */
+    --font-sans: "Anuphan", "Sarabun", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+    --radius-shell: 22px;
+    --radius-card: 16px;
+    --radius-input: 12px;
+    --shadow-shell: 0 28px 64px -22px rgba(8, 46, 55, 0.22), 0 8px 20px -10px rgba(8, 46, 55, 0.08);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =========================================================================
+   2. Reset & Browser Surface Styling
+   ========================================================================= */
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-body {
-    font-family: "Sarabun", "Segoe UI", Tahoma, sans-serif;
-    background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #ccfbf1 100%);
-    color: #1e293b;
-    line-height: 1.5;
-    min-height: 100vh;
-    padding: 36px 16px;
+::selection {
+    background-color: #bfece6;
+    color: var(--brand-950);
 }
 
+html {
+    font-size: 16px;
+    scrollbar-color: #a8c2c4 var(--bg-canvas);
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    line-height: 1.55;
+    min-height: 100vh;
+    padding: 36px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* แสงบรรยากาศอ่อน ๆ ด้านหลัง ให้ความรู้สึกสงบและมีมิติ */
+.ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(62rem 40rem at 8% 10%, rgba(23, 105, 119, 0.14), transparent 60%),
+        radial-gradient(50rem 36rem at 92% 92%, rgba(123, 227, 213, 0.22), transparent 62%),
+        radial-gradient(40rem 30rem at 75% 8%, rgba(255, 255, 255, 0.72), transparent 65%);
+}
+
+/* =========================================================================
+   3. โครงสร้างหลัก 2 คอลัมน์ (App Shell)
+   ========================================================================= */
 .wrapper {
-    max-width: 680px;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1080px;
     margin: 0 auto;
 }
 
-.card {
-    background-color: #ffffff;
-    border-radius: 18px;
+.app-shell {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.94fr) minmax(380px, 1.12fr);
+    background-color: var(--surface-white);
+    border-radius: var(--radius-shell);
+    box-shadow: var(--shadow-shell);
     overflow: hidden;
-    box-shadow: 0 14px 35px rgba(15, 76, 92, 0.12);
-    border: 1px solid #e2e8f0;
 }
 
-/* ส่วนหัว Banner สีเขียวอมน้ำเงิน */
-.card-banner {
-    background: linear-gradient(135deg, #0f4c5c 0%, #1d6f7a 100%);
-    color: #ffffff;
-    padding: 28px 32px 24px;
+/* =========================================================================
+   4. คอลัมน์ซ้าย: ข้อมูลกิจกรรม & เมนูหลักสูตรแบบกดเลือกได้
+   ========================================================================= */
+.showcase-panel {
+    position: relative;
+    background: linear-gradient(155deg, var(--brand-900) 0%, var(--brand-800) 58%, var(--brand-700) 100%);
+    color: var(--ink-on-dark);
+    padding: 36px 34px 32px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
-.course-tag {
-    display: inline-block;
-    background-color: rgba(255, 255, 255, 0.18);
-    color: #e6fffa;
-    font-size: 0.8rem;
+.panel-geometry {
+    position: absolute;
+    top: -36px;
+    right: -48px;
+    width: 390px;
+    height: 390px;
+    color: rgba(123, 227, 213, 0.12);
+    pointer-events: none;
+}
+
+.showcase-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 26px;
+}
+
+/* แถบระบุรายวิชาแบบมินิมอล */
+.showcase-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink-on-dark-muted);
+    letter-spacing: 0.01em;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--brand-accent);
     font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-    letter-spacing: 0.3px;
 }
 
-.card-banner h1 {
-    font-size: 1.55rem;
+.brand-mark svg {
+    width: 17px;
+    height: 17px;
+}
+
+.brand-divider {
+    width: 1px;
+    height: 13px;
+    background-color: rgba(242, 250, 250, 0.28);
+}
+
+.showcase-header h1 {
+    font-size: clamp(1.62rem, 2.3vw, 2.02rem);
     font-weight: 700;
-    margin-bottom: 6px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 12px;
 }
 
-.card-banner p {
-    font-size: 0.94rem;
-    color: #e0f2f1;
+.showcase-header p {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--ink-on-dark-muted);
+    max-width: 38ch;
 }
 
-.card-body {
-    padding: 26px 32px 32px;
-}
-
-/* แถบแสดงอัตราค่าอบรม 2 คอลัมน์ */
+/* รายการหลักสูตรและอัตราค่าอบรม */
 .rate-section {
-    margin-bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rate-heading-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .rate-title {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    color: #475569;
-    margin-bottom: 8px;
+    color: var(--ink-on-dark);
+}
+
+.rate-tip {
+    font-size: 0.78rem;
+    color: var(--brand-accent);
+    opacity: 0.92;
 }
 
 .rate-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
 }
 
 .rate-item {
+    width: 100%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    gap: 12px;
+    text-align: left;
+    font-family: inherit;
+    color: var(--ink-on-dark);
+    background-color: rgba(255, 255, 255, 0.065);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 13px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition:
+        background-color 0.22s var(--ease-out),
+        border-color 0.22s var(--ease-out),
+        transform 0.22s var(--ease-out);
+}
+
+.rate-item:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(123, 227, 213, 0.42);
+    transform: translateX(3px);
+}
+
+.rate-item:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+}
+
+.rate-item.is-selected {
+    background-color: var(--brand-accent-soft);
+    border-color: var(--brand-accent-border);
+}
+
+.rate-icon {
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 0.9rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--brand-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.22s var(--ease-out), color 0.22s var(--ease-out);
+}
+
+.rate-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.rate-item.is-selected .rate-icon {
+    background-color: var(--brand-accent);
+    color: var(--brand-950);
+}
+
+.rate-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    gap: 1px;
 }
 
 .rate-name {
-    color: #334155;
+    font-size: 0.95rem;
     font-weight: 600;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.rate-desc {
+    font-size: 0.78rem;
+    color: var(--ink-on-dark-muted);
+    line-height: 1.35;
 }
 
 .rate-price {
-    background-color: #ccfbf1;
-    color: #0f766e;
-    font-weight: 700;
-    font-size: 0.82rem;
-    padding: 2px 8px;
-    border-radius: 6px;
-    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
 }
 
-/* กล่องแจ้งเตือนเมื่อมีข้อผิดพลาดรวม */
+.rate-price strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--brand-accent);
+}
+
+.rate-price small {
+    font-size: 0.72rem;
+    color: var(--ink-on-dark-muted);
+    margin-top: 2px;
+}
+
+/* รายการจุดเด่นด้านล่างของคอลัมน์ซ้าย */
+.showcase-notes {
+    list-style: none;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-on-dark-muted);
+}
+
+.showcase-notes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.showcase-notes svg {
+    width: 15px;
+    height: 15px;
+    color: var(--brand-accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* =========================================================================
+   5. คอลัมน์ขวา: แบบฟอร์มลงทะเบียน
+   ========================================================================= */
+.form-panel {
+    padding: 36px 38px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: var(--surface-white);
+}
+
+.form-panel-header {
+    margin-bottom: 24px;
+}
+
+.form-panel-header h2 {
+    font-size: 1.36rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.015em;
+    margin-bottom: 4px;
+}
+
+.form-panel-header p {
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+}
+
+/* กล่องแจ้งเตือนข้อผิดพลาดรวม */
 .alert-error {
-    background-color: #fef2f2;
-    border: 1px solid #fca5a5;
-    border-left: 4px solid #dc2626;
-    color: #991b1b;
-    padding: 12px 16px;
-    border-radius: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: var(--error-bg);
+    border: 1px solid var(--error-border);
+    color: var(--error-ink);
+    padding: 13px 15px;
+    border-radius: var(--radius-input);
     margin-bottom: 20px;
+    animation: gentleReveal 0.34s var(--ease-out) both;
+}
+
+.alert-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--error-solid);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.alert-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.alert-content {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    font-size: 0.94rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.alert-content strong {
+    font-weight: 600;
 }
 
 /* ฟอร์มกรอกข้อมูล */
 .reg-form {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
 }
 
 .form-row {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: 1.5fr 1fr;
     gap: 14px;
 }
 
@@ -137,187 +439,474 @@ body {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
 }
 
 .form-group label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.92rem;
     font-weight: 600;
-    font-size: 0.95rem;
-    color: #1e293b;
+    color: var(--ink-primary);
 }
 
 .hint {
     font-weight: 400;
-    font-size: 0.83rem;
-    color: #64748b;
+    font-size: 0.79rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.18s ease;
+}
+
+.hint.is-over {
+    color: var(--error-solid);
+    font-weight: 600;
 }
 
 .form-group input,
 .form-group select {
     width: 100%;
-    padding: 10px 13px;
-    font-size: 0.97rem;
+    padding: 12px 14px;
+    font-size: 0.96rem;
     font-family: inherit;
-    color: #0f172a;
-    background-color: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 9px;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    color: var(--ink-primary);
+    background-color: var(--surface-muted);
+    border: 1.5px solid var(--border-input);
+    border-radius: var(--radius-input);
+    caret-color: var(--brand-800);
+    transition:
+        border-color 0.2s var(--ease-out),
+        background-color 0.2s var(--ease-out),
+        box-shadow 0.2s var(--ease-out);
+}
+
+.form-group input::placeholder {
+    color: #6b8085;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: #9ab3b5;
 }
 
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #1d6f7a;
-    box-shadow: 0 0 0 3px rgba(29, 111, 122, 0.16);
+    background-color: #ffffff;
+    border-color: var(--brand-700);
+    box-shadow: 0 0 0 4px rgba(23, 105, 119, 0.14);
 }
 
-/* สถานะช่องที่กรอกผิด */
+/* Custom Dropdown Chevron (ซ่อนลูกศร native ทุกเบราว์เซอร์) */
+.select-wrap {
+    position: relative;
+}
+
+.select-wrap select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+    padding-right: 40px;
+    cursor: pointer;
+}
+
+.select-wrap select::-ms-expand {
+    display: none;
+}
+
+.select-wrap select::picker-icon {
+    display: none;
+}
+
+.select-chevron {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-secondary);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* สถานะกรอกผิด */
 .form-group input.is-invalid,
 .form-group select.is-invalid {
-    border-color: #dc2626;
-    background-color: #fffafa;
+    border-color: var(--error-solid);
+    background-color: #fff9f9;
 }
 
 .form-group input.is-invalid:focus,
 .form-group select.is-invalid:focus {
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    box-shadow: 0 0 0 4px rgba(201, 48, 48, 0.13);
 }
 
 .error-text {
-    font-size: 0.86rem;
-    color: #b91c1c;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.83rem;
+    line-height: 1.4;
     font-weight: 500;
+    color: var(--error-ink);
+    margin-top: 1px;
+}
+
+.error-text svg {
+    width: 14px;
+    height: 14px;
+    color: var(--error-solid);
+    flex-shrink: 0;
+    margin-top: 2px;
 }
 
 /* ปุ่มส่งฟอร์ม */
 .btn-submit {
     margin-top: 6px;
-    padding: 13px 20px;
-    background: linear-gradient(135deg, #0f4c5c 0%, #1d6f7a 100%);
+    padding: 14px 22px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background-color: var(--brand-900);
     color: #ffffff;
     border: none;
-    border-radius: 10px;
-    font-size: 1.02rem;
-    font-weight: 700;
+    border-radius: var(--radius-input);
+    font-size: 1rem;
+    font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(15, 76, 92, 0.22);
-    transition: opacity 0.15s, transform 0.08s;
+    box-shadow: 0 10px 22px -8px rgba(12, 63, 74, 0.42);
+    transition:
+        background-color 0.2s var(--ease-out),
+        transform 0.18s var(--ease-out),
+        box-shadow 0.2s var(--ease-out);
+}
+
+.btn-submit svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.22s var(--ease-out);
 }
 
 .btn-submit:hover {
-    opacity: 0.94;
+    background-color: var(--brand-800);
+    box-shadow: 0 14px 26px -10px rgba(12, 63, 74, 0.5);
+    transform: translateY(-1px);
+}
+
+.btn-submit:hover svg {
+    transform: translateX(3px);
 }
 
 .btn-submit:active {
-    transform: translateY(1px);
+    transform: translateY(0);
+    background-color: var(--brand-950);
 }
 
-/* กล่องสรุปผลการลงทะเบียนสไตล์ใบเสร็จ */
+.btn-submit:focus-visible {
+    outline: 2px solid var(--brand-700);
+    outline-offset: 3px;
+}
+
+/* เส้นคั่นก่อนฟอร์มเมื่อมีบัตรยืนยันแสดงอยู่ด้านบน */
+.section-separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 26px 0 18px;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.section-separator::before,
+.section-separator::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background-color: var(--border-soft);
+}
+
+/* =========================================================================
+   6. กล่องสรุปผลลัพธ์สไตล์บัตรเข้างาน (E-Pass Confirmation Ticket)
+   ========================================================================= */
 .result-card {
-    margin-top: 26px;
-    background-color: #f0fdf4;
-    border: 1px solid #86efac;
-    border-radius: 14px;
-    padding: 20px 22px;
+    background-color: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    scroll-margin-top: 20px;
+    animation: passReveal 0.48s var(--ease-out) both;
 }
 
 .result-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #bbf7d0;
+    gap: 13px;
+    padding: 18px 20px;
+    background-color: var(--success-surface);
+    border-bottom: 1px solid var(--success-border);
 }
 
 .check-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--success-accent);
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    background-color: #16a34a;
-    color: #ffffff;
-    border-radius: 50%;
-    font-weight: 700;
-    font-size: 0.95rem;
     flex-shrink: 0;
 }
 
-.result-header h2 {
-    font-size: 1.12rem;
-    color: #166534;
+.check-badge svg {
+    width: 20px;
+    height: 20px;
+}
+
+.result-heading-text h2 {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--success-ink);
+    line-height: 1.3;
+}
+
+.result-heading-text p {
+    font-size: 0.81rem;
+    color: #2c6248;
+    margin-top: 1px;
+}
+
+.result-body {
+    padding: 14px 20px 10px;
 }
 
 .result-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
+    gap: 16px;
     padding: 7px 0;
-    border-bottom: 1px dashed #d1fae5;
-    font-size: 0.96rem;
+    font-size: 0.92rem;
+}
+
+.result-row + .result-row {
+    border-top: 1px solid rgba(20, 122, 76, 0.1);
 }
 
 .result-label {
-    color: #334155;
-    font-weight: 600;
+    color: #3a5749;
+    font-weight: 500;
+    flex-shrink: 0;
 }
 
 .result-value {
-    color: #0f172a;
+    color: var(--ink-primary);
+    font-weight: 600;
     text-align: right;
     word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+
+.value-id {
+    background-color: #ffffff;
+    border: 1px solid var(--success-border);
+    color: var(--success-ink);
+    padding: 2px 9px;
+    border-radius: 7px;
+    font-size: 0.88rem;
+    letter-spacing: 0.03em;
 }
 
 .result-value small {
-    color: #475569;
-    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--ink-secondary);
+    font-size: 0.82rem;
+}
+
+/* เส้นปรุพร้อมรอยบากด้านข้างเหมือนบัตรเข้างาน */
+.ticket-divider {
+    position: relative;
+    border-top: 1.5px dashed var(--success-border);
+    margin: 6px 14px;
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: var(--surface-white);
+    border: 1px solid var(--success-border);
+}
+
+.ticket-divider::before {
+    left: -24px;
+}
+
+.ticket-divider::after {
+    right: -24px;
+}
+
+.result-footer {
+    padding: 12px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 
 .result-total {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 2px solid #86efac;
-    color: #14532d;
+    align-items: baseline;
+    gap: 12px;
 }
 
 .result-total span {
-    font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--success-ink);
 }
 
 .result-total strong {
-    font-size: 1.38rem;
-    color: #15803d;
+    font-size: 1.58rem;
+    font-weight: 700;
+    color: var(--success-accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.result-total strong small {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--success-ink);
 }
 
 .btn-reset {
-    display: inline-block;
-    margin-top: 16px;
-    padding: 8px 16px;
-    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 9px 15px;
+    font-size: 0.86rem;
     font-weight: 600;
-    color: #166534;
+    color: var(--success-ink);
     background-color: #ffffff;
-    border: 1px solid #86efac;
-    border-radius: 8px;
+    border: 1px solid var(--success-border);
+    border-radius: 10px;
     text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-reset svg {
+    width: 15px;
+    height: 15px;
 }
 
 .btn-reset:hover {
-    background-color: #dcfce7;
+    background-color: var(--success-surface);
+    border-color: #8fd0b0;
 }
 
-/* ปรับขนาดบนหน้าจอมือถือ */
-@media (max-width: 560px) {
-    .card-banner,
-    .card-body {
-        padding: 20px 18px;
+.btn-reset:focus-visible {
+    outline: 2px solid var(--success-accent);
+    outline-offset: 2px;
+}
+
+/* =========================================================================
+   7. แอนิเมชัน (เคารพการตั้งค่า prefers-reduced-motion)
+   ========================================================================= */
+@keyframes passReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes gentleReveal {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* =========================================================================
+   8. Responsive Breakpoints (แท็บเล็ต & มือถือ)
+   ========================================================================= */
+@media (max-width: 920px) {
+    body {
+        padding: 20px 14px;
+        align-items: flex-start;
+    }
+
+    .app-shell {
+        grid-template-columns: 1fr;
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .showcase-panel {
+        padding: 28px 26px 26px;
+    }
+
+    .rate-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .showcase-notes {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+    }
+
+    .form-panel {
+        padding: 28px 26px 30px;
+    }
+}
+
+@media (max-width: 580px) {
+    body {
+        padding: 12px 10px;
+    }
+
+    .app-shell {
+        border-radius: 18px;
+    }
+
+    .showcase-panel,
+    .form-panel {
+        padding: 22px 18px 24px;
     }
 
     .rate-grid,
@@ -325,14 +914,22 @@ body {
         grid-template-columns: 1fr;
     }
 
+    .rate-item {
+        padding: 11px 12px;
+    }
+
     .result-row,
     .result-total {
         flex-direction: column;
         align-items: flex-start;
-        gap: 2px;
+        gap: 3px;
     }
 
     .result-value {
         text-align: left;
+    }
+
+    .btn-reset {
+        width: 100%;
     }
 }

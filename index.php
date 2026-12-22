@@ -93,6 +93,46 @@ if ($requestMethod === 'POST') {
     header('Allow: GET, POST');
     exit('Method Not Allowed');
 }
+
+// =========================================================================
+// ส่วนเสริมสำหรับแสดงผล UI เท่านั้น (ไม่กระทบ Logic การตรวจสอบหรือคำนวณด้านบน)
+// สามารถเพิ่ม/แก้ไขคำอธิบายย่อหรือไอคอนของแต่ละหลักสูตรได้ที่นี่
+// =========================================================================
+$courseMeta = [
+    'Web Development' => [
+        'desc' => 'ออกแบบและพัฒนาเว็บแอปพลิเคชันยุคใหม่',
+        'icon' => 'code',
+    ],
+    'Data Analytics' => [
+        'desc' => 'วิเคราะห์และนำเสนอข้อมูลเพื่อการตัดสินใจ',
+        'icon' => 'chart',
+    ],
+    'Artificial Intelligence' => [
+        'desc' => 'พื้นฐาน AI และ Machine Learning เชิงประยุกต์',
+        'icon' => 'spark',
+    ],
+    'Cybersecurity' => [
+        'desc' => 'ป้องกันระบบเครือข่ายและความปลอดภัยไซเบอร์',
+        'icon' => 'shield',
+    ],
+];
+
+// ฟังก์ชันเล็ก ๆ สำหรับแสดงไอคอน SVG แบบเส้นเดียว (ขนาดกะทัดรัด คมชัดทุกหน้าจอ)
+function renderCourseIcon(string $iconName): string
+{
+    switch ($iconName) {
+        case 'code':
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+        case 'chart':
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>';
+        case 'spark':
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>';
+        case 'shield':
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
+        default:
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="th">
@@ -102,40 +142,191 @@ if ($requestMethod === 'POST') {
     <title>ระบบลงทะเบียนเข้าร่วมกิจกรรมอบรม</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- เพิ่ม ?v=filemtime เพื่อป้องกันเบราว์เซอร์จำไฟล์ CSS เก่า (Cache Busting) -->
+    <link rel="stylesheet" href="style.css?v=<?php echo @filemtime(__DIR__ . '/style.css') ?: '2'; ?>">
 </head>
 <body>
-    <div class="wrapper">
-        <div class="card">
-            <!-- ส่วนหัว (Banner) -->
-            <header class="card-banner">
-                <span class="course-tag">IT25305 • สัปดาห์ที่ 6</span>
-                <h1>ระบบลงทะเบียนเข้าร่วมกิจกรรมอบรม</h1>
-                <p>กรอกข้อมูลผู้สมัครและเลือกหลักสูตรเพื่อตรวจสอบสิทธิ์และคำนวณค่าลงทะเบียน</p>
-            </header>
+    <!-- แสงบรรยากาศอ่อน ๆ ด้านหลัง (ตกแต่งด้วย CSS ล้วน ไม่รบกวนเนื้อหา) -->
+    <div class="ambient-bg" aria-hidden="true"></div>
 
-            <div class="card-body">
-                <!-- แถบแสดงอัตราค่าอบรม -->
-                <div class="rate-section">
-                    <p class="rate-title">อัตราค่าลงทะเบียนต่อวัน</p>
-                    <div class="rate-grid">
-                        <?php foreach ($courses as $courseName => $rate): ?>
-                            <div class="rate-item">
-                                <span class="rate-name">
-                                    <?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                                </span>
-                                <span class="rate-price"><?php echo number_format($rate); ?> บ./วัน</span>
-                            </div>
-                        <?php endforeach; ?>
+    <main class="wrapper">
+        <div class="app-shell">
+            <!-- ========== คอลัมน์ซ้าย: ข้อมูลกิจกรรม & เมนูหลักสูตร ========== -->
+            <aside class="showcase-panel">
+                <!-- ลวดลายวงคลื่นเรขาคณิตอ่อน ๆ ด้านหลัง -->
+                <svg class="panel-geometry" width="390" height="390" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+                    <circle cx="360" cy="40" r="140" stroke="currentColor" stroke-width="1"/>
+                    <circle cx="360" cy="40" r="220" stroke="currentColor" stroke-width="1"/>
+                    <circle cx="360" cy="40" r="300" stroke="currentColor" stroke-width="1"/>
+                </svg>
+
+                <div class="showcase-inner">
+                    <div class="showcase-top">
+                        <span class="brand-mark">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                                <path d="M8 2v4M16 2v4M3 10h18"/>
+                            </svg>
+                            <span>IT25305</span>
+                        </span>
+                        <span class="brand-divider" aria-hidden="true"></span>
+                        <span class="brand-week">สัปดาห์ที่ 6</span>
                     </div>
+
+                    <header class="showcase-header">
+                        <h1>ระบบลงทะเบียน<br>เข้าร่วมกิจกรรมอบรม</h1>
+                        <p>กรอกข้อมูลผู้สมัครและเลือกหลักสูตร เพื่อตรวจสอบสิทธิ์และคำนวณค่าลงทะเบียนอย่างถูกต้อง</p>
+                    </header>
+
+                    <!-- รายการหลักสูตรและอัตราค่าอบรม (คลิกเลือกเพื่อกรอกลงในช่องหลักสูตรได้ทันที) -->
+                    <section class="rate-section" aria-labelledby="rate-heading">
+                        <div class="rate-heading-row">
+                            <p class="rate-title" id="rate-heading">อัตราค่าลงทะเบียนต่อวัน</p>
+                            <span class="rate-tip">คลิกเพื่อเลือก</span>
+                        </div>
+                        <div class="rate-grid">
+                            <?php foreach ($courses as $courseName => $rate): ?>
+                                <?php
+                                    $meta = $courseMeta[$courseName] ?? ['desc' => 'หลักสูตรอบรมเชิงปฏิบัติการ', 'icon' => 'default'];
+                                    $isSelected = ($course === $courseName);
+                                ?>
+                                <button
+                                    type="button"
+                                    class="rate-item<?php echo $isSelected ? ' is-selected' : ''; ?>"
+                                    data-course-option="<?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                                    aria-pressed="<?php echo $isSelected ? 'true' : 'false'; ?>"
+                                >
+                                    <span class="rate-icon">
+                                        <?php echo renderCourseIcon($meta['icon']); ?>
+                                    </span>
+                                    <span class="rate-info">
+                                        <span class="rate-name">
+                                            <?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                        </span>
+                                        <span class="rate-desc">
+                                            <?php echo htmlspecialchars($meta['desc'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                        </span>
+                                    </span>
+                                    <span class="rate-price">
+                                        <strong><?php echo number_format($rate); ?></strong>
+                                        <small>บ./วัน</small>
+                                    </span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+
+                    <!-- คำแนะนำที่เป็นประโยชน์สำหรับผู้สมัคร -->
+                    <ul class="showcase-notes">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                            <span>รหัสผู้สมัครใช้ตัวพิมพ์ใหญ่ TR ตามด้วยตัวเลข 3 หลัก เช่น TR001</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                            <span>เลือกหลักสูตรและระบุจำนวนวันอบรมได้ตั้งแต่ 1–3 วัน</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                            <span>หลังกดลงทะเบียน ระบบจะสรุปรายละเอียดและยอดค่าใช้จ่ายทันที</span>
+                        </li>
+                    </ul>
                 </div>
+            </aside>
+
+            <!-- ========== คอลัมน์ขวา: ผลลัพธ์ (ถ้าผ่าน) & แบบฟอร์มลงทะเบียน ========== -->
+            <div class="form-panel">
+                <!-- กล่องสรุปผลลัพธ์สไตล์บัตรเข้างาน (แสดงด้านบนทันทีเมื่อข้อมูลผ่านการตรวจสอบ) -->
+                <?php if ($result !== null): ?>
+                    <section class="result-card" id="result-section" aria-live="polite">
+                        <div class="result-header">
+                            <span class="check-badge" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6L9 17l-5-5"/>
+                                </svg>
+                            </span>
+                            <div class="result-heading-text">
+                                <h2>ข้อมูลลงทะเบียนผ่านการตรวจสอบ</h2>
+                                <p>ยืนยันรายละเอียดและยอดค่าลงทะเบียนเรียบร้อยแล้ว</p>
+                            </div>
+                        </div>
+
+                        <div class="result-body">
+                            <div class="result-row">
+                                <span class="result-label">รหัสผู้สมัคร</span>
+                                <span class="result-value value-id">
+                                    <?php echo htmlspecialchars($result['applicant_id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                </span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">ชื่อ-นามสกุล</span>
+                                <span class="result-value">
+                                    <?php echo htmlspecialchars($result['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                </span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">อีเมล</span>
+                                <span class="result-value">
+                                    <?php echo htmlspecialchars($result['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                </span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">หลักสูตร</span>
+                                <span class="result-value">
+                                    <?php echo htmlspecialchars($result['course'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                </span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">จำนวนวัน</span>
+                                <span class="result-value">
+                                    <?php echo $result['days']; ?> วัน
+                                    <small>(<?php echo number_format($result['rate_per_day']); ?> บาท/วัน)</small>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- เส้นแบ่งแบบปรุบัตรเข้างาน -->
+                        <div class="ticket-divider" aria-hidden="true"></div>
+
+                        <div class="result-footer">
+                            <div class="result-total">
+                                <span>ค่าลงทะเบียนทั้งหมด</span>
+                                <strong><?php echo number_format($result['total_fee'], 2); ?> <small>บาท</small></strong>
+                            </div>
+                            <a href="index.php" class="btn-reset">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                </svg>
+                                <span>ล้างข้อมูล / ลงทะเบียนใหม่</span>
+                            </a>
+                        </div>
+                    </section>
+
+                    <div class="section-separator">
+                        <span>ข้อมูลที่ส่งในแบบฟอร์ม</span>
+                    </div>
+                <?php else: ?>
+                    <div class="form-panel-header">
+                        <h2>ข้อมูลผู้สมัคร</h2>
+                        <p>กรอกรายละเอียดให้ครบถ้วนแล้วกดลงทะเบียนเพื่อคำนวณยอด</p>
+                    </div>
+                <?php endif; ?>
 
                 <!-- แจ้งเตือนรวมเมื่อพบข้อผิดพลาด -->
                 <?php if (count($errors) > 0): ?>
-                    <div class="alert-error">
-                        <strong>กรุณาแก้ไขข้อมูลที่ไม่ถูกต้อง</strong>
-                        <span>พบข้อผิดพลาด <?php echo count($errors); ?> รายการ — ข้อมูลเดิมยังคงอยู่ในแบบฟอร์ม</span>
+                    <div class="alert-error" role="alert">
+                        <span class="alert-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 8v4M12 16h.01"/>
+                            </svg>
+                        </span>
+                        <div class="alert-content">
+                            <strong>กรุณาแก้ไขข้อมูลที่ไม่ถูกต้อง</strong>
+                            <span>พบข้อผิดพลาด <?php echo count($errors); ?> รายการ — ข้อมูลเดิมยังคงอยู่ในแบบฟอร์ม</span>
+                        </div>
                     </div>
                 <?php endif; ?>
 
@@ -143,132 +334,171 @@ if ($requestMethod === 'POST') {
                 <form action="" method="post" novalidate class="reg-form">
                     <div class="form-group">
                         <label for="applicant_id">
-                            รหัสผู้สมัคร <span class="hint">(TR ตามด้วยตัวเลข 3 หลัก เช่น TR001)</span>
+                            <span>รหัสผู้สมัคร</span>
+                            <span class="hint">ขึ้นต้น TR + ตัวเลข 3 หลัก เช่น TR001</span>
                         </label>
                         <input type="text" id="applicant_id" name="applicant_id" placeholder="TR001"
                             value="<?php echo htmlspecialchars($applicantId, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                            class="<?php echo isset($errors['applicant_id']) ? 'is-invalid' : ''; ?>">
+                            class="<?php echo isset($errors['applicant_id']) ? 'is-invalid' : ''; ?>"
+                            autocomplete="off">
                         <?php if (isset($errors['applicant_id'])): ?>
                             <p class="error-text">
-                                <?php echo htmlspecialchars($errors['applicant_id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                                <span><?php echo htmlspecialchars($errors['applicant_id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </p>
                         <?php endif; ?>
                     </div>
 
                     <div class="form-group">
                         <label for="full_name">
-                            ชื่อ-นามสกุล <span class="hint">(ไม่เกิน 100 ตัวอักษร)</span>
+                            <span>ชื่อ-นามสกุล</span>
+                            <span class="hint" id="name-count-hint">ไม่เกิน 100 ตัวอักษร</span>
                         </label>
                         <input type="text" id="full_name" name="full_name" placeholder="สมชาย ใจดี"
                             value="<?php echo htmlspecialchars($fullName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                            class="<?php echo isset($errors['full_name']) ? 'is-invalid' : ''; ?>">
+                            class="<?php echo isset($errors['full_name']) ? 'is-invalid' : ''; ?>"
+                            autocomplete="name">
                         <?php if (isset($errors['full_name'])): ?>
                             <p class="error-text">
-                                <?php echo htmlspecialchars($errors['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                                <span><?php echo htmlspecialchars($errors['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </p>
                         <?php endif; ?>
                     </div>
 
                     <div class="form-group">
-                        <label for="email">อีเมล</label>
+                        <label for="email">
+                            <span>อีเมล</span>
+                        </label>
                         <input type="email" id="email" name="email" placeholder="somchai@example.com"
                             value="<?php echo htmlspecialchars($email, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                            class="<?php echo isset($errors['email']) ? 'is-invalid' : ''; ?>">
+                            class="<?php echo isset($errors['email']) ? 'is-invalid' : ''; ?>"
+                            autocomplete="email">
                         <?php if (isset($errors['email'])): ?>
                             <p class="error-text">
-                                <?php echo htmlspecialchars($errors['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                                <span><?php echo htmlspecialchars($errors['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </p>
                         <?php endif; ?>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="course">หลักสูตรอบรม</label>
-                            <select id="course" name="course"
-                                class="<?php echo isset($errors['course']) ? 'is-invalid' : ''; ?>">
-                                <option value="">-- เลือกหลักสูตร --</option>
-                                <?php foreach ($courses as $courseName => $rate): ?>
-                                    <option
-                                        value="<?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                                        <?php if ($course === $courseName) { echo 'selected'; } ?>
-                                    >
-                                        <?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                                        (<?php echo number_format($rate); ?> บาท/วัน)
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
+                            <label for="course">
+                                <span>หลักสูตรอบรม</span>
+                            </label>
+                            <div class="select-wrap">
+                                <select id="course" name="course"
+                                    class="<?php echo isset($errors['course']) ? 'is-invalid' : ''; ?>">
+                                    <option value="">-- เลือกหลักสูตร --</option>
+                                    <?php foreach ($courses as $courseName => $rate): ?>
+                                        <option
+                                            value="<?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                                            <?php if ($course === $courseName) { echo 'selected'; } ?>
+                                        >
+                                            <?php echo htmlspecialchars($courseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                            (<?php echo number_format($rate); ?> บาท/วัน)
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </div>
                             <?php if (isset($errors['course'])): ?>
                                 <p class="error-text">
-                                    <?php echo htmlspecialchars($errors['course'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                                    <span><?php echo htmlspecialchars($errors['course'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 </p>
                             <?php endif; ?>
                         </div>
 
                         <div class="form-group">
                             <label for="days">
-                                จำนวนวันที่อบรม <span class="hint">(1-3 วัน)</span>
+                                <span>จำนวนวันที่อบรม</span>
+                                <span class="hint">1–3 วัน</span>
                             </label>
                             <input type="number" id="days" name="days" min="1" max="3" step="1" placeholder="1 - 3"
                                 value="<?php echo htmlspecialchars($days, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                 class="<?php echo isset($errors['days']) ? 'is-invalid' : ''; ?>">
                             <?php if (isset($errors['days'])): ?>
                                 <p class="error-text">
-                                    <?php echo htmlspecialchars($errors['days'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                                    <span><?php echo htmlspecialchars($errors['days'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 </p>
                             <?php endif; ?>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-submit">ลงทะเบียน</button>
+                    <button type="submit" class="btn-submit">
+                        <span>ลงทะเบียน</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
                 </form>
-
-                <!-- กล่องสรุปผลลัพธ์ -->
-                <?php if ($result !== null): ?>
-                  <section class="result-card">
-                    <div class="result-header">
-                      <span class="check-badge">✓</span>
-                      <h2>ข้อมูลลงทะเบียนผ่านการตรวจสอบ</h2>
-                    </div>
-                    <div class="result-row">
-                      <span class="result-label">รหัสผู้สมัคร</span>
-                      <span class="result-value">
-                        <?php echo htmlspecialchars($result['applicant_id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                      </span>
-                    </div>
-                    <div class="result-row">
-                      <span class="result-label">ชื่อ-นามสกุล</span>
-                      <span class="result-value">
-                        <?php echo htmlspecialchars($result['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                      </span>
-                    </div>
-                    <div class="result-row">
-                      <span class="result-label">อีเมล</span>
-                      <span class="result-value">
-                        <?php echo htmlspecialchars($result['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                      </span>
-                    </div>
-                    <div class="result-row">
-                      <span class="result-label">หลักสูตร</span>
-                      <span class="result-value">
-                        <?php echo htmlspecialchars($result['course'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                      </span>
-                    </div>
-                    <div class="result-row">
-                      <span class="result-label">จำนวนวัน</span>
-                      <span class="result-value">
-                        <?php echo $result['days']; ?> วัน
-                        <small>(<?php echo number_format($result['rate_per_day']); ?> บาท/วัน)</small>
-                      </span>
-                    </div>
-                    <div class="result-total">
-                      <span>ค่าลงทะเบียนทั้งหมด</span>
-                      <strong><?php echo number_format($result['total_fee'], 2); ?> บาท</strong>
-                    </div>
-                    <a href="index.php" class="btn-reset">ล้างข้อมูล / ลงทะเบียนใหม่</a>
-                  </section>
-                <?php endif; ?>
             </div>
         </div>
-    </div>
+    </main>
+
+    <!-- สคริปต์เสริมเฉพาะ UI (ไม่มีผลต่อ Validation หรือการคำนวณฝั่ง PHP) -->
+    <script>
+        (function () {
+            // 1. คลิกการ์ดหลักสูตรด้านซ้ายเพื่อเลือกค่าลงในช่อง <select>
+            const courseSelect = document.getElementById('course');
+            const rateButtons = document.querySelectorAll('.rate-item[data-course-option]');
+
+            function syncCourseHighlight() {
+                if (!courseSelect) return;
+                const current = courseSelect.value;
+                rateButtons.forEach(function (btn) {
+                    const active = btn.getAttribute('data-course-option') === current;
+                    btn.classList.toggle('is-selected', active);
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            }
+
+            rateButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (!courseSelect) return;
+                    courseSelect.value = btn.getAttribute('data-course-option') || '';
+                    syncCourseHighlight();
+                    courseSelect.focus();
+                });
+            });
+
+            if (courseSelect) {
+                courseSelect.addEventListener('change', syncCourseHighlight);
+            }
+
+            // 2. แสดงจำนวนตัวอักษรแบบเรียลไทม์ (ไม่บล็อกการส่ง เพื่อให้ทดสอบ PHP ได้ตามเดิม)
+            const nameInput = document.getElementById('full_name');
+            const nameHint = document.getElementById('name-count-hint');
+
+            function updateNameCount() {
+                if (!nameInput || !nameHint) return;
+                const len = Array.from(nameInput.value.trim()).length;
+                if (len === 0) {
+                    nameHint.textContent = 'ไม่เกิน 100 ตัวอักษร';
+                    nameHint.classList.remove('is-over');
+                } else {
+                    nameHint.textContent = len + ' / 100 ตัวอักษร';
+                    nameHint.classList.toggle('is-over', len > 100);
+                }
+            }
+
+            if (nameInput) {
+                nameInput.addEventListener('input', updateNameCount);
+                updateNameCount();
+            }
+
+            // 3. เลื่อนสายตาไปยังบัตรยืนยันบนหน้าจอขนาดเล็กหลังส่งฟอร์มผ่าน
+            const resultSection = document.getElementById('result-section');
+            if (resultSection && window.innerWidth <= 920) {
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        })();
+    </script>
 </body>
 </html>
