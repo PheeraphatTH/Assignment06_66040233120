@@ -825,6 +825,146 @@ body {
 }
 
 /* =========================================================================
+   6.5 แถบกรอกข้อมูลทดสอบอัตโนมัติ & ส่วนท้ายระบุผู้พัฒนา
+   ========================================================================= */
+.test-helper {
+    margin-top: 22px;
+    padding: 13px 14px;
+    background-color: var(--surface-muted);
+    border: 1px dashed var(--border-input);
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.test-helper-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+.test-helper-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+}
+
+.test-helper-title svg {
+    width: 14px;
+    height: 14px;
+    color: var(--brand-700);
+}
+
+.test-helper-status {
+    font-size: 0.77rem;
+    color: var(--brand-800);
+    font-weight: 500;
+}
+
+.test-helper-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.btn-fill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.btn-fill svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+
+.btn-fill:active {
+    transform: translateY(1px);
+}
+
+.btn-fill:focus-visible {
+    outline: 2px solid var(--brand-700);
+    outline-offset: 2px;
+}
+
+.btn-fill-valid {
+    background-color: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success-ink);
+}
+
+.btn-fill-valid:hover {
+    background-color: var(--success-surface);
+}
+
+.btn-fill-invalid {
+    background-color: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-ink);
+}
+
+.btn-fill-invalid:hover {
+    background-color: #fde6e4;
+}
+
+.btn-fill-escape {
+    background-color: #edf6f6;
+    border-color: #c2dce0;
+    color: var(--brand-900);
+}
+
+.btn-fill-escape:hover {
+    background-color: #dcedee;
+}
+
+.btn-fill-clear {
+    background-color: #ffffff;
+    border-color: var(--border-input);
+    color: var(--ink-secondary);
+}
+
+.btn-fill-clear:hover {
+    background-color: #edf2f2;
+    color: var(--ink-primary);
+}
+
+.site-footer {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    text-align: center;
+}
+
+.site-footer strong {
+    color: var(--brand-900);
+    font-weight: 600;
+}
+
+.footer-dot {
+    color: #96adb0;
+}
+
+/* =========================================================================
    7. แอนิเมชัน (เคารพการตั้งค่า prefers-reduced-motion)
    ========================================================================= */
 @keyframes passReveal {
@@ -931,5 +1071,15 @@ body {
 
     .btn-reset {
         width: 100%;
+    }
+
+    .site-footer {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.8rem;
+    }
+
+    .footer-dot {
+        display: none;
     }
 }

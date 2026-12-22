@@ -438,8 +438,47 @@ function renderCourseIcon(string $iconName): string
                         </svg>
                     </button>
                 </form>
+
+                <!-- แถบเครื่องมือกรอกข้อมูลทดสอบอัตโนมัติ (เสริมเฉพาะ UI เพื่อความสะดวกในการสาธิตและตรวจงาน) -->
+                <div class="test-helper" aria-label="เครื่องมือกรอกข้อมูลทดสอบอัตโนมัติ">
+                    <div class="test-helper-header">
+                        <span class="test-helper-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
+                                <path d="M7.5 15h9"/>
+                            </svg>
+                            <span>กรอกข้อมูลทดสอบอัตโนมัติ</span>
+                        </span>
+                        <span class="test-helper-status" id="test-status" aria-live="polite"></span>
+                    </div>
+                    <div class="test-helper-actions">
+                        <button type="button" class="btn-fill btn-fill-valid" data-fill-case="valid" title="เติมข้อมูลที่ถูกต้องครบทุกช่อง">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>กรณีกรอกถูก</span>
+                        </button>
+                        <button type="button" class="btn-fill btn-fill-invalid" data-fill-case="invalid" title="เติมข้อมูลผิดหลายช่องเพื่อดูการแจ้งเตือน">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                            <span>กรณีกรอกผิด</span>
+                        </button>
+                        <button type="button" class="btn-fill btn-fill-escape" data-fill-case="escape" title="เติมแท็ก HTML ในช่องชื่อเพื่อทดสอบ htmlspecialchars()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <span>ทดสอบ Escaping</span>
+                        </button>
+                        <button type="button" class="btn-fill btn-fill-clear" data-fill-case="clear" title="ล้างข้อความในทุกช่องของฟอร์ม">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            <span>ล้างช่อง</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <!-- ส่วนท้ายระบุผู้พัฒนา -->
+        <footer class="site-footer">
+            <span>พัฒนาโดย <strong>พีรพัฒน์ ธงศรี</strong> (66040233120)</span>
+            <span class="footer-dot" aria-hidden="true">•</span>
+            <span>รายวิชา IT25305 การเขียนโปรแกรมบนเว็บ</span>
+        </footer>
     </main>
 
     <!-- สคริปต์เสริมเฉพาะ UI (ไม่มีผลต่อ Validation หรือการคำนวณฝั่ง PHP) -->
@@ -493,7 +532,72 @@ function renderCourseIcon(string $iconName): string
                 updateNameCount();
             }
 
-            // 3. เลื่อนสายตาไปยังบัตรยืนยันบนหน้าจอขนาดเล็กหลังส่งฟอร์มผ่าน
+            // 3. ปุ่มกรอกข้อมูลทดสอบอัตโนมัติ (เติมค่าในฟอร์มเท่านั้น ผู้ใช้กดส่งเพื่อตรวจฝั่ง PHP เอง)
+            const testCases = {
+                valid: {
+                    applicant_id: 'TR001',
+                    full_name: 'สุรพล สมบัติเจริญ',
+                    email: 'suraphol1990@gmail.com',
+                    course: 'Web Development',
+                    days: '2',
+                    message: 'เติมข้อมูลที่ถูกต้องแล้ว กด “ลงทะเบียน” ได้เลย'
+                },
+                invalid: {
+                    applicant_id: 'TR1',
+                    full_name: '',
+                    email: 'mana@',
+                    course: 'Artificial Intelligence',
+                    days: '4',
+                    message: 'เติมข้อมูลผิด 4 จุดแล้ว กด “ลงทะเบียน” เพื่อดูแจ้งเตือน'
+                },
+                escape: {
+                    applicant_id: 'TR001',
+                    full_name: '\u003Cb\u003EMana\u003C/b\u003E',
+                    email: 'mana@example.com',
+                    course: 'Cybersecurity',
+                    days: '3',
+                    message: 'เติมแท็ก HTML ในชื่อแล้ว กด “ลงทะเบียน” เพื่อทดสอบ'
+                },
+                clear: {
+                    applicant_id: '',
+                    full_name: '',
+                    email: '',
+                    course: '',
+                    days: '',
+                    message: 'ล้างค่าในแบบฟอร์มเรียบร้อยแล้ว'
+                }
+            };
+
+            const testStatus = document.getElementById('test-status');
+            const fillButtons = document.querySelectorAll('.btn-fill[data-fill-case]');
+
+            fillButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const key = btn.getAttribute('data-fill-case');
+                    const preset = testCases[key];
+                    if (!preset) return;
+
+                    const idEl = document.getElementById('applicant_id');
+                    const nameEl = document.getElementById('full_name');
+                    const emailEl = document.getElementById('email');
+                    const daysEl = document.getElementById('days');
+
+                    if (idEl) idEl.value = preset.applicant_id;
+                    if (nameEl) nameEl.value = preset.full_name;
+                    if (emailEl) emailEl.value = preset.email;
+                    if (courseSelect) courseSelect.value = preset.course;
+                    if (daysEl) daysEl.value = preset.days;
+
+                    syncCourseHighlight();
+                    updateNameCount();
+
+                    if (testStatus) {
+                        testStatus.textContent = preset.message;
+                    }
+                });
+            });
+
+            // 4. เลื่อนสายตาไปยังบัตรยืนยันบนหน้าจอขนาดเล็กหลังส่งฟอร์มผ่าน
             const resultSection = document.getElementById('result-section');
             if (resultSection && window.innerWidth <= 920) {
                 resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
